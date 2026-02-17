@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Gabriela Diarista</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --primary:#2563EB;
+  --primary-dark:#1E3A8A;
+  --accent:#38BDF8;
+  --error:#EF4444;
+  --success:#22C55E;
+  --text-dark:#1F2933;
+  --text-light:#6B7280;
+  --border:#E5E7EB;
+  --bg:#F8FAFC;
+}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:linear-gradient(135deg,#38BDF8 0%,#2563EB 60%,#1E3A8A 100%);
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;
+}
+
+/* ── LOGIN ── */
+.login-card{
+  background:white;
+  border-radius:24px;
+  padding:40px 36px;
+  width:100%;max-width:380px;
+  box-shadow:0 24px 80px rgba(37,99,235,0.22);
+  text-align:center;
+  animation:popIn .35s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.88);}to{opacity:1;transform:scale(1);}}
+
+.login-icon{
+  width:64px;height:64px;
+  background:linear-gradient(135deg,#2563EB,#38BDF8);
+  border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;
+  margin:0 auto 20px;
+  box-shadow:0 8px 24px rgba(37,99,235,0.28);
+}
+.login-card h1{
+  font-family:'Fraunces',serif;
+  font-size:22px;color:var(--text-dark);
+  margin-bottom:6px;
+}
+.login-card p{font-size:13px;color:var(--text-light);margin-bottom:28px;}
+
+.input-wrap{position:relative;margin-bottom:14px;}
+.login-input{
+  width:100%;padding:13px 46px 13px 16px;
+  border-radius:12px;border:2px solid var(--border);
+  font-size:15px;outline:none;
+  font-family:'DM Sans',sans-serif;
+  transition:0.2s;color:var(--text-dark);
+  letter-spacing:3px;
+}
+.login-input:focus{border-color:var(--accent);}
+.login-input.err{border-color:var(--error);}
+.toggle-pw{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;font-size:18px;
+  color:var(--text-light);padding:2px;
+}
+
+.login-btn{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,#2563EB,#38BDF8);
+  color:white;border:none;border-radius:12px;
+  font-size:15px;font-weight:700;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:0.2s;letter-spacing:0.3px;
+  box-shadow:0 4px 16px rgba(37,99,235,0.3);
+}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,0.38);}
+.login-btn:active{transform:translateY(0);}
+
+.err-msg{
+  font-size:12px;color:var(--error);
+  margin-top:10px;
+  animation:shake .3s ease;
+}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);};}
+
+/* ── DASHBOARD ── */
+.dashboard{
+  display:none;
+  width:100%;max-width:780px;
+  animation:fadeUp .3s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+.dash-header{
+  background:white;border-radius:20px;
+  padding:20px 24px;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 4px 20px rgba(37,99,235,0.1);
+}
+.dash-header h1{
+  font-family:'Fraunces',serif;
+  font-size:20px;color:var(--text-dark);
+}
+.dash-header .subtitle{font-size:12px;color:var(--text-light);margin-top:2px;}
+
+.logout-btn{
+  background:#F1F5F9;border:none;
+  color:var(--text-light);
+  padding:8px 16px;border-radius:10px;
+  font-size:13px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+  transition:0.2s;
+}
+.logout-btn:hover{background:#E2E8F0;color:var(--text-dark);}
+
+/* stats row */
+.stats-row{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;margin-bottom:16px;
+}
+.stat-card{
+  background:white;border-radius:16px;
+  padding:18px 20px;
+  box-shadow:0 4px 16px rgba(37,99,235,0.08);
+}
+.stat-label{font-size:11px;color:var(--text-light);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;}
+.stat-value{font-family:'Fraunces',serif;font-size:28px;color:var(--text-dark);font-weight:700;}
+.stat-value.blue{color:var(--primary);}
+.stat-value.green{color:var(--success);}
+.stat-value.orange{color:#F59E0B;}
+
+/* table card */
+.table-card{
+  background:white;border-radius:20px;
+  padding:20px 24px;
+  box-shadow:0 4px 20px rgba(37,99,235,0.1);
+}
+.table-top{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;flex-wrap:wrap;gap:10px;
+}
+.table-top h2{font-family:'Fraunces',serif;font-size:16px;color:var(--text-dark);}
+
+.search-input{
+  padding:8px 14px;border:2px solid var(--border);
+  border-radius:20px;font-size:13px;outline:none;
+  font-family:'DM Sans',sans-serif;
+  transition:0.2s;width:200px;
+}
+.search-input:focus{border-color:var(--accent);}
+
+.clear-btn{
+  background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;
+  padding:6px 14px;border-radius:10px;
+  font-size:12px;cursor:pointer;
+  font-family:'DM Sans',sans-serif;transition:0.2s;
+}
+.clear-btn:hover{background:#FCA5A5;color:white;}
+
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{
+  text-align:left;padding:10px 8px;
+  color:var(--text-light);font-weight:600;
+  border-bottom:2px solid var(--border);
+  white-space:nowrap;
+}
+tbody td{
+  padding:12px 8px;
+  border-bottom:1px solid #F1F5F9;
+  color:var(--text-dark);
+  vertical-align:middle;
+}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:#FAFBFE;}
+
+.badge{
+  display:inline-block;padding:3px 10px;
+  border-radius:20px;font-size:11px;font-weight:600;
+}
+.badge.faxina{background:#DBEAFE;color:#1D4ED8;}
+.badge.pesada{background:#FCE7F3;color:#BE185D;}
+.badge.rotina{background:#D1FAE5;color:#065F46;}
+
+.del-btn{
+  background:#FEF2F2;border:1px solid #FECACA;
+  color:#B91C1C;padding:5px 12px;
+  border-radius:8px;cursor:pointer;font-size:11px;
+  font-family:'DM Sans',sans-serif;transition:0.2s;
+  white-space:nowrap;
+}
+.del-btn:hover{background:#DC2626;color:white;border-color:#DC2626;}
+
+.empty-row td{
+  text-align:center;padding:40px;
+  color:var(--text-light);font-size:13px;
+}
+
+/* change-pw section */
+.change-pw-card{
+  background:white;border-radius:20px;
+  padding:20px 24px;margin-top:16px;
+  box-shadow:0 4px 20px rgba(37,99,235,0.1);
+}
+.change-pw-card h2{font-family:'Fraunces',serif;font-size:15px;color:var(--text-dark);margin-bottom:14px;}
+.pw-row{display:flex;gap:10px;flex-wrap:wrap;}
+.pw-row input{
+  flex:1;min-width:150px;
+  padding:10px 14px;border:2px solid var(--border);
+  border-radius:10px;font-size:13px;outline:none;
+  font-family:'DM Sans',sans-serif;transition:0.2s;
+}
+.pw-row input:focus{border-color:var(--accent);}
+.save-pw-btn{
+  padding:10px 20px;background:var(--primary);color:white;
+  border:none;border-radius:10px;cursor:pointer;
+  font-size:13px;font-family:'DM Sans',sans-serif;transition:0.2s;
+}
+.save-pw-btn:hover{background:var(--primary-dark);}
+.pw-feedback{font-size:12px;margin-top:8px;}
+.pw-feedback.ok{color:var(--success);}
+.pw-feedback.err{color:var(--error);}
+
+@media(max-width:520px){
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .stat-card:last-child{grid-column:1/-1;}
+  .dash-header h1{font-size:16px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div class="login-card" id="loginCard">
+  <div class="login-icon">🔐</div>
+  <h1>Área da Gabriela</h1>
+  <p>Digite sua senha para acessar os agendamentos</p>
+
+  <div class="input-wrap">
+    <input type="password" id="pwInput" class="login-input" placeholder="Senha" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="toggle-pw" onclick="togglePw()" id="toggleBtn">👁</button>
+  </div>
+
+  <button class="login-btn" onclick="doLogin()">Entrar</button>
+  <div class="err-msg" id="errMsg" style="display:none">Senha incorreta. Tente novamente.</div>
+</div>
+
+<!-- ── DASHBOARD ── -->
+<div class="dashboard" id="dashboard">
+
+  <div class="dash-header">
+    <div>
+      <h1>📋 Painel de Agendamentos</h1>
+      <div class="subtitle">Gabriela Diarista</div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">↩ Sair</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total</div>
+      <div class="stat-value blue" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Este mês</div>
+      <div class="stat-value green" id="statMes">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Próximos</div>
+      <div class="stat-value orange" id="statProx">0</div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-top">
+      <h2>🗓 Agendamentos</h2>
+      <input type="text" class="search-input" id="searchInput" placeholder="Buscar nome ou data..." oninput="renderTable()">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Horário</th>
+            <th>Nome</th>
+            <th>Telefone</th>
+            <th>Endereço</th>
+            <th>Serviço</th>
+            <th>Frequência</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px;text-align:right;">
+      <button class="clear-btn" onclick="clearAll()">🗑 Limpar todos</button>
+    </div>
+  </div>
+
+  <!-- Change password -->
+  <div class="change-pw-card">
+    <h2>🔑 Alterar Senha</h2>
+    <div class="pw-row">
+      <input type="password" id="newPw1" placeholder="Nova senha">
+      <input type="password" id="newPw2" placeholder="Confirmar senha">
+      <button class="save-pw-btn" onclick="changePw()">Salvar</button>
+    </div>
+    <div id="pwFeedback" class="pw-feedback"></div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY  = "gabriela_agendamentos";
+const PW_KEY       = "gabriela_admin_pw";
+const SESSION_KEY  = "gabriela_admin_session";
+const DEFAULT_PW   = "gabriela2024"; // ← MUDE AQUI A SENHA PADRÃO
+
+function getAgs(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]; }catch(e){return[];} }
+function delAg(i){ const l=getAgs(); l.splice(i,1); localStorage.setItem(STORAGE_KEY,JSON.stringify(l)); }
+function getAdminPw(){ return localStorage.getItem(PW_KEY)||DEFAULT_PW; }
+
+// ── AUTH ──────────────────────────────────
+function checkSession(){
+  if(sessionStorage.getItem(SESSION_KEY)==="1") showDashboard();
+}
+
+function doLogin(){
+  const pw = document.getElementById("pwInput").value;
+  if(pw === getAdminPw()){
+    sessionStorage.setItem(SESSION_KEY,"1");
+    document.getElementById("pwInput").value="";
+    showDashboard();
+  } else {
+    const input = document.getElementById("pwInput");
+    const err   = document.getElementById("errMsg");
+    input.classList.add("err");
+    err.style.display="block";
+    setTimeout(()=>{ input.classList.remove("err"); input.value=""; input.focus(); },1200);
+  }
+}
+
+function doLogout(){
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById("loginCard").style.display="block";
+  document.getElementById("errMsg").style.display="none";
+}
+
+function togglePw(){
+  const inp=document.getElementById("pwInput");
+  const btn=document.getElementById("toggleBtn");
+  if(inp.type==="password"){ inp.type="text"; btn.textContent="🙈"; }
+  else { inp.type="password"; btn.textContent="👁"; }
+}
+
+function showDashboard(){
+  document.getElementById("loginCard").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+  updateStats();
+  renderTable();
+}
+
+// ── STATS ─────────────────────────────────
+function parseDate(s){
+  const m=s.match(/^(\d{2})[\/\-](\d{2})[\/\-](\d{4})$/);
+  if(!m) return null;
+  return new Date(+m[3],+m[2]-1,+m[1]);
+}
+
+function updateStats(){
+  const ags = getAgs();
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const mesAtual = hoje.getMonth();
+  const anoAtual = hoje.getFullYear();
+
+  const total = ags.length;
+  const destesMes = ags.filter(a=>{
+    const d=parseDate(a.data);
+    return d && d.getMonth()===mesAtual && d.getFullYear()===anoAtual;
+  }).length;
+  const proximos = ags.filter(a=>{
+    const d=parseDate(a.data);
+    return d && d>=hoje;
+  }).length;
+
+  document.getElementById("statTotal").textContent=total;
+  document.getElementById("statMes").textContent=destesMes;
+  document.getElementById("statProx").textContent=proximos;
+}
+
+// ── TABLE ─────────────────────────────────
+function badgeClass(tipo){
+  if(!tipo) return "";
+  if(tipo.includes("Pesada")) return "pesada";
+  if(tipo.includes("Rotina")) return "rotina";
+  return "faxina";
+}
+
+function renderTable(){
+  const q=(document.getElementById("searchInput").value||"").toLowerCase();
+  const ags=getAgs();
+
+  const filtered=ags.filter(a=>
+    (a.nome||"").toLowerCase().includes(q)||
+    (a.data||"").includes(q)||
+    (a.telefone||"").includes(q)
+  );
+
+  // Sort by date ascending
+  filtered.sort((a,b)=>{
+    const da=parseDate(a.data), db=parseDate(b.data);
+    if(!da&&!db) return 0; if(!da) return 1; if(!db) return -1;
+    return da-db;
+  });
+
+  const tbody=document.getElementById("tableBody");
+
+  if(!filtered.length){
+    tbody.innerHTML=`<tr class="empty-row"><td colspan="8">Nenhum agendamento encontrado.</td></tr>`;
+    return;
+  }
+
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+
+  tbody.innerHTML=filtered.map((a,i)=>{
+    // find real index for deletion
+    const realIdx=ags.findIndex(x=>x===a || (x.nome===a.nome&&x.data===a.data&&x.telefone===a.telefone));
+    const d=parseDate(a.data);
+    const isPast=d&&d<hoje;
+    const rowStyle=isPast?"opacity:0.55;":"";
+    return `<tr style="${rowStyle}">
+      <td><b>${a.data||"—"}</b></td>
+      <td>${a.horario||"—"}</td>
+      <td>${a.nome||"—"}</td>
+      <td>${a.telefone||"—"}</td>
+      <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${a.endereco||""}">${a.endereco||"—"}</td>
+      <td><span class="badge ${badgeClass(a.tipo)}">${a.tipo||"—"}</span></td>
+      <td>${a.frequencia||"—"}</td>
+      <td><button class="del-btn" onclick="deleteRow(${realIdx})">✕ Cancelar</button></td>
+    </tr>`;
+  }).join("");
+}
+
+function deleteRow(i){
+  if(confirm("Cancelar este agendamento? O dia ficará disponível novamente.")){
+    delAg(i);
+    updateStats();
+    renderTable();
+  }
+}
+
+function clearAll(){
+  if(confirm("⚠️ Apagar TODOS os agendamentos? Esta ação não pode ser desfeita.")){
+    localStorage.removeItem(STORAGE_KEY);
+    updateStats();
+    renderTable();
+  }
+}
+
+// ── CHANGE PASSWORD ───────────────────────
+function changePw(){
+  const p1=document.getElementById("newPw1").value.trim();
+  const p2=document.getElementById("newPw2").value.trim();
+  const fb=document.getElementById("pwFeedback");
+
+  if(!p1){ fb.textContent="Digite a nova senha."; fb.className="pw-feedback err"; return; }
+  if(p1.length<4){ fb.textContent="Senha muito curta (mínimo 4 caracteres)."; fb.className="pw-feedback err"; return; }
+  if(p1!==p2){ fb.textContent="As senhas não coincidem."; fb.className="pw-feedback err"; return; }
+
+  localStorage.setItem(PW_KEY, p1);
+  document.getElementById("newPw1").value="";
+  document.getElementById("newPw2").value="";
+  fb.textContent="✅ Senha alterada com sucesso!";
+  fb.className="pw-feedback ok";
+  setTimeout(()=>fb.textContent="",3000);
+}
+
+// ── INIT ─────────────────────────────────
+checkSession();
+</script>
+</body>
+</html>

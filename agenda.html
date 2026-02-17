@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agendamento Gabriela Diarista</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --primary:#2563EB;
+  --primary-dark:#1E3A8A;
+  --accent:#38BDF8;
+  --pink:#F472B6;
+  --success:#22C55E;
+  --error:#EF4444;
+  --text-dark:#1F2933;
+  --text-light:#6B7280;
+  --bot-bubble:#F1F5F9;
+  --user-bubble:#2563EB;
+  --border:#E5E7EB;
+  --shadow:rgba(37,99,235,0.18);
+  --cal-occupied:#FEE2E2;
+  --cal-occupied-text:#DC2626;
+  --cal-partial:#FEF9C3;
+  --cal-partial-text:#CA8A04;
+  --cal-past:#F9FAFB;
+  --cal-past-text:#D1D5DB;
+  --cal-hover:#EFF6FF;
+}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:linear-gradient(135deg,#38BDF8 0%,#2563EB 60%,#1E3A8A 100%);
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:15px;
+}
+
+.container{
+  width:100%;max-width:600px;
+  background:white;border-radius:24px;
+  box-shadow:0 24px 80px var(--shadow);
+  display:flex;flex-direction:column;
+  height:90vh;overflow:hidden;
+  position:relative;
+}
+
+/* ─── HEADER ─── */
+.header{
+  background:linear-gradient(135deg,#2563EB,#38BDF8);
+  padding:18px 20px;color:white;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.header h1{
+  font-family:'Fraunces',serif;
+  font-size:18px;font-weight:700;
+}
+
+/* ─── CHAT ─── */
+.chat-area{
+  flex:1;overflow-y:auto;
+  padding:20px 18px;scroll-behavior:smooth;
+}
+.message{display:flex;margin-bottom:10px;animation:fadeUp .28s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.message.bot{justify-content:flex-start;}
+.message.user{justify-content:flex-end;}
+.message-bubble{
+  max-width:78%;padding:11px 15px;
+  border-radius:18px;font-size:14px;line-height:1.5;
+}
+.message.bot .message-bubble{background:var(--bot-bubble);color:var(--text-dark);border-bottom-left-radius:4px;}
+.message.user .message-bubble{background:var(--user-bubble);color:white;border-bottom-right-radius:4px;}
+.message-bubble.error-bubble{background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;}
+
+.options{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.option-btn{
+  background:white;border:2px solid var(--primary);
+  color:var(--primary);padding:7px 14px;
+  border-radius:20px;font-size:13px;cursor:pointer;
+  transition:0.18s;font-family:'DM Sans',sans-serif;
+}
+.option-btn:hover:not(:disabled){background:#F472B6;border-color:#F472B6;color:white;}
+.option-btn:disabled,.option-btn.occupied{
+  background:#FEF2F2;border-color:#FECACA;
+  color:#B91C1C;text-decoration:line-through;cursor:not-allowed;
+}
+
+/* ─── INPUT ─── */
+.input-area{
+  padding:10px 14px 12px;
+  border-top:1px solid var(--border);background:white;
+  flex-shrink:0;position:relative;
+}
+.input-container{display:flex;gap:8px;align-items:center;}
+.input-field{
+  flex:1;padding:11px 16px;border-radius:25px;
+  border:2px solid var(--border);font-size:14px;outline:none;
+  transition:0.2s;font-family:'DM Sans',sans-serif;
+}
+.input-field:focus{border-color:var(--accent);}
+.input-field.err{border-color:var(--error);}
+
+.cal-trigger-btn{
+  width:42px;height:42px;border-radius:50%;
+  border:2px solid var(--primary);background:white;
+  color:var(--primary);font-size:18px;cursor:pointer;
+  align-items:center;justify-content:center;
+  flex-shrink:0;transition:0.2s;
+  display:none;
+}
+.cal-trigger-btn.visible{display:flex;}
+.cal-trigger-btn:hover{background:var(--primary);color:white;}
+.cal-trigger-btn.active{background:var(--primary);color:white;}
+
+.send-btn{
+  width:42px;height:42px;border-radius:50%;border:none;
+  background:var(--primary);color:white;font-size:17px;
+  cursor:pointer;flex-shrink:0;transition:0.2s;
+}
+.send-btn:hover{background:var(--primary-dark);}
+.send-btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+.hint{font-size:12px;color:var(--text-light);margin-top:4px;padding:0 4px;}
+.hint.err{color:var(--error);}
+
+/* ─── FLOATING CALENDAR ─── */
+.cal-wrap{
+  position:absolute;
+  bottom:68px;left:50%;
+  transform:translateX(-50%) scale(0.93) translateY(10px);
+  transform-origin:bottom center;
+  width:calc(100% - 24px);max-width:360px;
+  background:white;border-radius:20px;
+  box-shadow:0 10px 48px rgba(37,99,235,0.24),0 2px 8px rgba(0,0,0,0.08);
+  overflow:hidden;z-index:100;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.22s ease, transform 0.22s ease;
+  border:1px solid rgba(37,99,235,0.1);
+}
+.cal-wrap.open{
+  opacity:1;pointer-events:auto;
+  transform:translateX(-50%) scale(1) translateY(0);
+}
+
+.cal-head{
+  background:linear-gradient(135deg,#2563EB,#38BDF8);
+  color:white;padding:13px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.cal-month-label{
+  font-family:'Fraunces',serif;
+  font-size:16px;font-weight:700;
+}
+.cal-nav{
+  background:rgba(255,255,255,0.2);border:none;color:white;
+  width:30px;height:30px;border-radius:50%;cursor:pointer;
+  font-size:18px;display:flex;align-items:center;justify-content:center;
+  transition:0.15s;line-height:1;
+}
+.cal-nav:hover{background:rgba(255,255,255,0.38);}
+
+.cal-legend{
+  display:flex;gap:12px;padding:7px 14px 6px;
+  background:#FAFBFE;border-bottom:1px solid #EEF2FF;flex-wrap:wrap;
+}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-light);}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.leg-dot.free{background:#BFDBFE;}
+.leg-dot.partial{background:var(--cal-partial);}
+.leg-dot.full{background:var(--cal-occupied);}
+
+.cal-grid{padding:10px 12px 12px;}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:3px;}
+.cal-wd{
+  text-align:center;font-size:10px;font-weight:700;
+  color:#94A3B8;padding:3px 0;
+  text-transform:uppercase;letter-spacing:0.4px;
+}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+
+.cal-day{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  border-radius:9px;font-size:13px;font-weight:500;
+  cursor:pointer;position:relative;
+  transition:0.15s;border:2px solid transparent;
+  color:var(--text-dark);background:transparent;user-select:none;
+}
+.cal-day:hover:not(.past):not(.full){background:var(--cal-hover);border-color:#BFDBFE;}
+.cal-day.past{color:var(--cal-past-text);cursor:not-allowed;background:var(--cal-past);}
+.cal-day.today{border-color:#F472B6 !important;font-weight:700;}
+.cal-day.full{background:var(--cal-occupied);color:var(--cal-occupied-text);cursor:not-allowed;}
+.cal-day.partial{background:var(--cal-partial);color:var(--cal-partial-text);}
+.cal-day.selected{background:var(--primary);color:white;border-color:var(--primary)!important;box-shadow:0 2px 12px rgba(37,99,235,.35);}
+.cal-day.other-month{color:#CBD5E1;}
+.cal-day.partial::after{
+  content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:50%;background:var(--cal-partial-text);
+}
+.cal-day.full::after{
+  content:'×';position:absolute;bottom:0px;left:50%;transform:translateX(-50%);
+  font-size:8px;color:var(--cal-occupied-text);opacity:.7;
+}
+
+.cal-close-row{padding:0 12px 11px;}
+.cal-close-btn{
+  width:100%;padding:8px;background:#F1F5F9;
+  border:none;border-radius:9px;color:var(--text-light);
+  font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;
+  transition:0.15s;
+}
+.cal-close-btn:hover{background:#E2E8F0;color:var(--text-dark);}
+
+/* ─── SUMMARY ─── */
+.summary{
+  background:#F0F9FF;padding:12px;border-radius:10px;
+  margin-top:10px;border-left:4px solid var(--primary);
+  font-size:13px;line-height:1.9;
+}
+.summary-title{font-weight:700;color:var(--primary);margin-bottom:4px;font-size:14px;}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>📅 Agendamento Gabriela Diarista </h1>
+  </div>
+
+  <div class="chat-area" id="chatArea">
+    <div class="message bot">
+      <div class="message-bubble">
+        Olá! 👋 Seja bem-vindo(a)! Sou a assistente virtual de Gabriela Diarista.
+ Na marcação do seu agendamento confirmar 50% do pagamento,
+caso for cancelado por parte do cliente não haverá reembolso.  <br><br>
+        Qual é o seu nome?
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING CALENDAR -->
+  <div class="cal-wrap" id="calWrap">
+    <div class="cal-head">
+      <button class="cal-nav" id="calPrev">&#8249;</button>
+      <span class="cal-month-label" id="calMonthLabel"></span>
+      <button class="cal-nav" id="calNext">&#8250;</button>
+    </div>
+    <div class="cal-legend">
+      <div class="leg-item"><div class="leg-dot free"></div> Disponível</div>
+      <div class="leg-item"><div class="leg-dot full"></div> Ocupado</div>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-weekdays">
+        <div class="cal-wd">Dom</div><div class="cal-wd">Seg</div>
+        <div class="cal-wd">Ter</div><div class="cal-wd">Qua</div>
+        <div class="cal-wd">Qui</div><div class="cal-wd">Sex</div>
+        <div class="cal-wd">Sáb</div>
+      </div>
+      <div class="cal-days" id="calDays"></div>
+    </div>
+    <div class="cal-close-row">
+      <button class="cal-close-btn" onclick="closeCalendar()">✕ Fechar calendário</button>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-container">
+      <input type="text" id="userInput" class="input-field" placeholder="Digite aqui...">
+      <button class="cal-trigger-btn" id="calTriggerBtn" title="Abrir calendário" onclick="toggleCalendar()">📅</button>
+      <button class="send-btn" id="sendBtn">➤</button>
+    </div>
+    <div id="inputHint" class="hint"></div>
+  </div>
+
+</div>
+
+
+
+<script>
+// ── CONFIG ──────────────────────────────────
+const WHATSAPP   = "5571982972141";
+const STORAGE_KEY= "gabriela_agendamentos";
+const HORARIOS   = ["08:00","09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00"]; // kept for calendar legend reference
+const MESES_PT   = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho",
+                    "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+
+// ── STORAGE ─────────────────────────────────
+function getAgs(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]; }catch(e){return[];} }
+function saveAg(ag){ const l=getAgs(); l.push(ag); localStorage.setItem(STORAGE_KEY,JSON.stringify(l)); }
+function delAg(i){ const l=getAgs(); l.splice(i,1); localStorage.setItem(STORAGE_KEY,JSON.stringify(l)); }
+
+function parseDate(s){
+  const m=s.match(/^(\d{2})[\/\-](\d{2})[\/\-](\d{4})$/);
+  if(!m) return null;
+  return new Date(+m[3],+m[2]-1,+m[1]);
+}
+function fmtDate(d){
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+}
+function occFor(ds){ return getAgs().filter(a=>a.data.trim()===ds.trim()).map(a=>a.horario.trim()); }
+function isOcc(ds,h){ return occFor(ds).includes(h.trim()); }
+function isDiaOcupado(ds){ return getAgs().some(a=>a.data.trim()===ds.trim()); }
+
+// ── CALENDAR ────────────────────────────────
+const hoje = new Date(); hoje.setHours(0,0,0,0);
+let calYear=hoje.getFullYear(), calMonth=hoje.getMonth(), calOpen=false;
+
+function toggleCalendar(){
+  calOpen ? closeCalendar() : openCalendar();
+}
+function openCalendar(){
+  renderCal();
+  document.getElementById("calWrap").classList.add("open");
+  document.getElementById("calTriggerBtn").classList.add("active");
+  calOpen=true;
+}
+function closeCalendar(){
+  document.getElementById("calWrap").classList.remove("open");
+  document.getElementById("calTriggerBtn").classList.remove("active");
+  calOpen=false;
+}
+
+function renderCal(){
+  document.getElementById("calMonthLabel").textContent=`${MESES_PT[calMonth]} ${calYear}`;
+  const grid=document.getElementById("calDays");
+  grid.innerHTML="";
+
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const daysInPrev=new Date(calYear,calMonth,0).getDate();
+  const ags=getAgs();
+
+  // prev month fillers
+  for(let i=0;i<firstDay;i++){
+    const el=document.createElement("div");
+    el.className="cal-day other-month past";
+    el.textContent=daysInPrev-firstDay+1+i;
+    grid.appendChild(el);
+  }
+
+  for(let day=1;day<=daysInMonth;day++){
+    const date=new Date(calYear,calMonth,day);
+    const isPast=date<hoje;
+    const isToday=date.getTime()===hoje.getTime();
+    const ds=fmtDate(date);
+    const occ=ags.filter(a=>a.data.trim()===ds).length;
+    const isFull=occ>=1;     // one booking = full day
+    const isPartial=false;   // no partial since it's a full-day slot
+
+    const el=document.createElement("div");
+    el.textContent=day;
+    let cls="cal-day";
+    if(isPast) cls+=" past";
+    else if(isFull) cls+=" full";
+    else if(isPartial) cls+=" partial";
+    if(isToday) cls+=" today";
+    el.className=cls;
+
+    if(!isPast&&!isFull){
+      el.onclick=(e)=>{ e.stopPropagation(); selectDay(date,ds,el); };
+    }
+    grid.appendChild(el);
+  }
+
+  // next month fillers
+  const total=firstDay+daysInMonth;
+  const rem=total%7===0?0:7-(total%7);
+  for(let i=1;i<=rem;i++){
+    const el=document.createElement("div");
+    el.className="cal-day other-month past";
+    el.textContent=i;
+    grid.appendChild(el);
+  }
+}
+
+function selectDay(date,ds,el){
+  document.querySelectorAll(".cal-day.selected").forEach(x=>x.classList.remove("selected"));
+  el.classList.add("selected");
+  userInput.value=ds;
+  closeCalendar();
+  setTimeout(()=>handleInput(ds), 160);
+}
+
+document.getElementById("calPrev").onclick=(e)=>{
+  e.stopPropagation();
+  calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCal();
+};
+document.getElementById("calNext").onclick=(e)=>{
+  e.stopPropagation();
+  calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCal();
+};
+
+// ── CHAT ENGINE ──────────────────────────────
+const chatArea  = document.getElementById("chatArea");
+const userInput = document.getElementById("userInput");
+const sendBtn   = document.getElementById("sendBtn");
+const inputHint = document.getElementById("inputHint");
+const calTrigger= document.getElementById("calTriggerBtn");
+
+let step=0;
+const fd={};
+
+const HORARIO_FIXO = "08:00 às 17:00";
+
+const flow=[
+  {field:"nome",       question:"Qual é o seu nome?"},
+  {field:"telefone",   question:"📱 Seu telefone para contato?"},
+  {field:"endereco",   question:"📍 Endereço onde será o serviço?"},
+  {field:"data",       question:"📅 Escolha a data — clique em 📅 ou digite DD/MM/AAAA:", validate:"data", useCal:true},
+  {field:"tipo",       question:"🧹 Tipo de serviço?", options:["Limpesa Completa","Limpeza Pesada","Limpeza do dia a dia"]},
+  {field:"frequencia", question:"🔄 Frequência?", options:["Semanal 190+transporte","Quinzenal 210+transporte","Mensal 250+transporte "]}
+];
+
+function addMsg(text,user=false,options=null,isErr=false){
+  const msg=document.createElement("div");
+  msg.className="message "+(user?"user":"bot");
+  const b=document.createElement("div");
+  b.className="message-bubble"+(isErr?" error-bubble":"");
+  b.innerHTML=text;
+  if(options){
+    const opt=document.createElement("div"); opt.className="options";
+    options.forEach(o=>{
+      const btn=document.createElement("button");
+      btn.className="option-btn"; btn.textContent=o;
+      btn.onclick=()=>handleInput(o);
+      opt.appendChild(btn);
+    });
+    b.appendChild(opt);
+  }
+  msg.appendChild(b); chatArea.appendChild(msg);
+  chatArea.scrollTop=chatArea.scrollHeight;
+}
+
+
+function validateData(v){
+  const re=/^(\d{2})[\/\-](\d{2})[\/\-](\d{4})$/;
+  if(!re.test(v.trim())) return "Informe a data no formato DD/MM/AAAA.";
+  const d=parseDate(v);
+  if(!d||isNaN(d)) return "Data inválida.";
+  if(d<hoje) return "A data não pode ser no passado.";
+  return null;
+}
+
+function setInput(enabled, showCal=false){
+  userInput.disabled=!enabled;
+  sendBtn.disabled=!enabled;
+  calTrigger.classList.toggle("visible",showCal);
+  if(enabled) setTimeout(()=>userInput.focus(),50);
+}
+function showHint(m,err=false){
+  inputHint.textContent=m;
+  inputHint.className="hint"+(err?" err":"");
+  userInput.classList.toggle("err",err);
+}
+function clearHint(){
+  inputHint.textContent="";
+  inputHint.className="hint";
+  userInput.classList.remove("err");
+}
+
+function handleInput(value=null){
+  const text=(value||userInput.value).trim();
+  if(!text) return;
+  if(calOpen) closeCalendar();
+
+  const cur=flow[step];
+  if(cur&&cur.validate==="data"){
+    const err=validateData(text);
+    if(err){showHint(err,true);return;}
+    clearHint();
+  }
+
+  addMsg(text,true);
+  userInput.value=""; clearHint();
+  fd[flow[step].field]=text;
+
+  // Auto-assign horario right after data is captured
+  if(flow[step].field==="data"){
+    fd.horario=HORARIO_FIXO;
+  }
+
+  step++;
+
+  if(step<flow.length){
+    const f=flow[step];
+    setTimeout(()=>{
+      // If we just finished the data step, show horario confirmation first
+      if(f.field==="tipo"){
+        addMsg(`⏰ Horário de trabalho: <b>${HORARIO_FIXO}</b> ✅`);
+        setTimeout(()=>{
+          setInput(false,false);
+          addMsg(f.question,false,f.options);
+        },500);
+        return;
+      }
+      if(f.options){
+        setInput(false,false);
+        addMsg(f.question,false,f.options);
+      } else {
+        const sc=!!f.useCal;
+        setInput(true,sc);
+        addMsg(f.question);
+        if(sc) setTimeout(openCalendar,400);
+      }
+    },280);
+
+  } else {
+    // Check if that date is already fully booked
+    if(isDiaOcupado(fd.data)){
+      step=flow.findIndex(f=>f.field==="data");
+      addMsg("⚠️ Essa data já está agendada. Por favor, escolha outra.",false,null,true);
+      setInput(true,true);
+      setTimeout(openCalendar,400);
+    } else {
+      showSummary();
+    }
+  }
+}
+
+function showSummary(){
+  saveAg({...fd,criadoEm:new Date().toISOString()});
+  const html=`<b>✅ Agendamento confirmado!</b>
+  <div class="summary">
+    <div class="summary-title">Resumo do Pedido</div>
+    <b>Nome:</b> ${fd.nome}<br>
+    <b>Telefone:</b> ${fd.telefone}<br>
+    <b>Endereço:</b> ${fd.endereco}<br>
+    <b>Data:</b> ${fd.data}<br>
+    <b>Horário:</b> ${fd.horario}<br>
+    <b>Serviço:</b> ${fd.tipo}<br>
+    <b>Frequência:</b> ${fd.frequencia}
+  </div>
+  <br>📲 Redirecionando para o WhatsApp...`;
+  addMsg(html); setInput(false,false);
+  setTimeout(sendWpp,2500);
+}
+
+function sendWpp(){
+  const msg=`NOVO AGENDAMENTO\n\nNome: ${fd.nome}\nTelefone: ${fd.telefone}\nEndereço: ${fd.endereco}\nData: ${fd.data}\nHorário: ${fd.horario}\nServiço: ${fd.tipo}\nFrequência: ${fd.frequencia}`;
+  window.location.href=`https://api.whatsapp.com/send?phone=${WHATSAPP}&text=${encodeURIComponent(msg)}`;
+}
+
+// ── EVENTS ─────────────────────────────────
+sendBtn.onclick=()=>handleInput();
+userInput.addEventListener("keypress",e=>{ if(e.key==="Enter") handleInput(); });
+
+// Close calendar on outside click
+document.addEventListener("click",e=>{
+  if(calOpen
+    && !document.getElementById("calWrap").contains(e.target)
+    && !document.getElementById("calTriggerBtn").contains(e.target)){
+    closeCalendar();
+  }
+});
+</script>
+</body>
+</html>
